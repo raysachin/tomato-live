@@ -19,6 +19,28 @@ jobs:
     name: Build and Test
     runs-on: ubuntu-latest
 
+    # Temporary PostgreSQL instance for CI tests
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tomato_live
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tomato_live"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Database connection used by Spring Boot during CI
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/tomato_live
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
