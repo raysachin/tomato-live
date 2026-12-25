@@ -1,0 +1,30 @@
+package com.tomato.live.persistence.entity;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "jpa_smoke_test")
+public class JpaSmokeTestEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    protected JpaSmokeTestEntity() {
+    }
+
+    public JpaSmokeTestEntity(String name) {
+        this.name = name;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
