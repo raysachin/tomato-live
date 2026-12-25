@@ -1,3 +1,6 @@
 spring:
   application:
     name: tomato-live
+
+server:
+  port: ${PORT:8080}
