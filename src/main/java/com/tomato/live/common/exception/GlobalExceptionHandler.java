@@ -48,23 +48,28 @@ public class GlobalExceptionHandler {
                 .body(errorResponse);
     }
 
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationException(
             MethodArgumentNotValidException exception,
             HttpServletRequest request
     ) {
 
-        String message = exception.getBindingResult()
+        var fieldErrors = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getDefaultMessage())
-                .findFirst()
-                .orElse("Invalid request data");
+                .map(error -> new ApiErrorResponse.FieldError(
+                        error.getField(),
+                        error.getDefaultMessage()
+                ))
+                .distinct()
+                .toList();
 
         ApiErrorResponse errorResponse = new ApiErrorResponse(
-                message,
+                "Request validation failed",
                 "VALIDATION_ERROR",
-                request.getRequestURI()
+                request.getRequestURI(),
+                fieldErrors
         );
 
         return ResponseEntity

@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -116,8 +117,66 @@ class AuthIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors.length()").value(1))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("email"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Email is required"));;
     }
+
+    @Test
+    void loginWithEmailExceedingMaximumLengthShouldReturnBadRequest() throws Exception {
+
+        String longEmail = "a".repeat(250) + "@test.com";
+
+        String requestBody = objectMapper.writeValueAsString(
+                new LoginRequestForTest(longEmail, PASSWORD)
+        );
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
+    }
+
+    @Test
+    void loginWithPasswordExceedingMaximumLengthShouldReturnBadRequest() throws Exception {
+
+        String longPassword = "A".repeat(73);
+
+        String requestBody = objectMapper.writeValueAsString(
+                new LoginRequestForTest(EMAIL, longPassword)
+        );
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("password"));
+    }
+
+    @Test
+    void loginWithMultipleInvalidFieldsShouldReturnAllValidationErrors() throws Exception {
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "email": "invalid-email",
+                                "password": ""
+                            }
+                            """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors.length()").value(2))
+                .andExpect(jsonPath("$.fieldErrors[*].field",
+                        containsInAnyOrder("email", "password")))
+                .andExpect(jsonPath("$.fieldErrors[*].message",
+                        containsInAnyOrder("Email must be valid", "Password is required")));
+    }
+
 
     @Test
     void loginWithMalformedJsonShouldReturnBadRequest() throws Exception {
