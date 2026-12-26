@@ -1,4 +1,7 @@
 spring:
+  flyway:
+    enabled: false
+
   datasource:
     url: jdbc:postgresql://localhost:5432/tomato_live_test
     username: ${DB_USERNAME:postgres}

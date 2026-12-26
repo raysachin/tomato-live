@@ -23,6 +23,13 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	// PostgreSQL JDBC Driver
 	runtimeOnly 'org.postgresql:postgresql'
+
+	// Flyway database migration support
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+
+	// Flyway PostgreSQL database support
+	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+
 	// Spring MVC test support
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	// Spring Data JPA test support
